@@ -37,7 +37,7 @@ Some tests in `src/utils/index.spec.ts` (`get-repo-root`, `git-fetch`) run real 
 ## Toolchain and supply chain
 
 - Node.js is pinned through Volta in `package.json` (`volta.node`). Do **not** add a `packageManager` field or use corepack. CI sets the pnpm version through `pnpm/action-setup`'s `version` input.
-- `engines.node` is the runtime floor for users, set by the strictest runtime dependency (`@changesets/*` currently needs `^22.11`). It is separate from the Volta/CI Node version.
+- `engines.node` is the runtime floor for users, set by the strictest runtime dependency (`@changesets/*` currently needs `^22.11 || ^24 || >=26`, so odd-numbered Node releases are excluded). It is separate from the Volta/CI Node version.
 - TypeScript stays on 6.0.x because typescript-eslint does not support TS 7 yet.
 - `pnpm-workspace.yaml` holds the supply-chain policy: `minimumReleaseAge: 1440`, `trustPolicy: no-downgrade`, `blockExoticSubdeps`, `strictDepBuilds`, and an explicit `allowBuilds` map. pnpm 12 fails install on any dependency build script that isn't listed there. Review each one and add it as `false` unless the build is really needed.
 - Don't weaken these policies to get an install through. If `trustPolicy` flags a package, upgrading usually resolves it. Otherwise ask before adding a `trustPolicyExclude` entry.
