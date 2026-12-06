@@ -14,7 +14,7 @@ pnpm build          # tsup: src/ -> bin/ (ESM, unbundled, one file per source fi
 pnpm types:check    # tsc --noEmit
 pnpm lint           # eslint with --fix on src/**/*.ts
 pnpm test           # jest with coverage (coverage/ output)
-pnpm test -- -t 'is-breaking'   # run one describe/test by name
+pnpm test -t 'is-breaking'      # run one describe/test by name (no `--`: pnpm 12 would pass it on to jest)
 ```
 
 Some tests in `src/utils/index.spec.ts` (`get-repo-root`, `git-fetch`) run real git commands, including `git fetch origin master`, so they need a git checkout with network access.
