@@ -1,5 +1,11 @@
 # changeset-conventional-commits
 
+## 1.0.5
+
+### Patch Changes
+
+- [#55](https://github.com/iamchathu/changeset-conventional-commits/pull/55) [`d5fe073`](https://github.com/iamchathu/changeset-conventional-commits/commit/d5fe073b569b6ae3daf87eca192ea00926e25b66) Thanks [@iamchathu](https://github.com/iamchathu)! - Upgrade dependencies, require Node.js `^22.11 || ^24 || >=26` (drops 22.0–22.10, 23 and 25) and move tooling to pnpm 12 with Node.js 26
+
 ## 1.0.4
 
 ### Patch Changes
