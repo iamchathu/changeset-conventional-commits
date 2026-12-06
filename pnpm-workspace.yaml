@@ -4,6 +4,6 @@ minimumReleaseAge: 1440
 # Reviewed dependency build scripts. These aren't needed because their prebuilt
 # binaries ship as optional dependencies.
 allowBuilds:
+  '@parcel/watcher': false
   '@swc/core': false
   esbuild: false
-  unrs-resolver: false
