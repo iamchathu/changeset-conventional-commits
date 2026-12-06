@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit also reads CLAUDE.md as code guidelines, so project conventions live there.
+
+reviews:
+  profile: chill
+
+  auto_review:
+    # Skip the automated release PRs opened by changesets/action
+    ignore_title_keywords:
+      - 'version package'
+
+  # Generated files
+  path_filters:
+    - '!pnpm-lock.yaml'
+    - '!CHANGELOG.md'
+    - '!bin/**'
+    - '!coverage/**'
+
+  path_instructions:
+    - path: 'src/**/*.ts'
+      instructions: |
+        - The CLI shells out to git with `execSync` and string interpolation. Flag any new
+          interpolated value (branch names, refs, paths, config values) that is not a commit
+          hash produced by git itself, as it can lead to command injection.
+        - The package is ESM with NodeNext resolution: relative imports must use `.js` extensions.
+        - Logic belongs in `src/utils` so it can be unit tested in `index.spec.ts`;
+          `src/index.ts` runs on import and should only wire things together.
+        - Changes to how commits map to bump types (breaking -> major, feat -> minor,
+          else patch) change released versions for every user and need tests.
+
+    - path: '.github/workflows/**'
+      instructions: |
+        - Every action must be pinned to a full 40-character commit SHA followed by a
+          version comment, e.g. `uses: actions/checkout@<sha> # v7.0.1`.
+        - `actions/checkout` must use `persist-credentials: false`.
+        - Permissions must be least-privilege: `permissions: {}` at workflow level, with
+          job-level grants only where needed. Do not use `pull_request_target`.
+        - pnpm is set via the `version` input of `pnpm/action-setup`; there is no
+          `packageManager` field and corepack is not used.
+        - Publishing uses npm trusted publishing with provenance (`id-token: write`);
+          flag any npm token being introduced.
+
+    - path: 'pnpm-workspace.yaml'
+      instructions: |
+        This file holds the supply chain policy. Flag any change that weakens it, such as
+        lowering `minimumReleaseAge`, disabling `trustPolicy`, `blockExoticSubdeps` or
+        `strictDepBuilds`, enabling `dangerouslyAllowAllBuilds` or `trustLockfile`, or
+        allowing a build script (`allowBuilds: true`) without a stated reason. New
+        `trustPolicyExclude` or `minimumReleaseAgeExclude` entries should pin exact
+        versions and explain why.
+
+    - path: 'package.json'
+      instructions: |
+        - Do not add a `packageManager` field.
+        - `engines.node` is the minimum Node.js version for users and must satisfy the
+          strictest `engines.node` of the runtime `dependencies`. Raising it should be
+          called out in the changeset.
+        - Only what the published CLI needs at runtime belongs in `dependencies`.
+
+    - path: '.changeset/*.md'
+      instructions: |
+        Changesets target the package `changeset-conventional-commits`. Check that the bump
+        type matches the change (major for breaking changes, minor for features, patch
+        otherwise) and that the summary is meaningful to users reading the changelog.
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: |
+        PRs are squash merged and the title becomes the commit message, which this project
+        turns into changesets, so it must be a conventional commit with a gitmoji:
+        `<type>[optional scope][!]: :<gitmoji>: <description>`, e.g.
+        `chore: :arrow_up: upgrade dependencies` or `fix(utils): :bug: handle empty tags`.
+        Allowed types: feat, fix, perf, revert, docs, style, chore, refactor, test, build, ci.
+        Use `!` after the type/scope for breaking changes.
