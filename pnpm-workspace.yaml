@@ -1,5 +1,33 @@
-# Only install package versions that have been published for at least 1 day (in minutes)
+# Supply chain security settings
+# See https://pnpm.io/supply-chain-security
+#
+# Some of these match pnpm 12's defaults. They are set explicitly so that the
+# policy is documented here and can't be weakened by a contributor's global config.
+
+# Only install versions that have been published for at least 1 day (in minutes),
+# giving the community and registry time to catch compromised releases.
 minimumReleaseAge: 1440
+# Fail resolution instead of falling back to a too-new version.
+minimumReleaseAgeStrict: true
+# Fail instead of skipping the age check when registry metadata has no publish time.
+minimumReleaseAgeIgnoreMissingTime: false
+
+# Fail if a package's trust level drops compared to its earlier releases
+# (e.g. trusted publisher -> provenance only -> no provenance), a common sign of
+# a hijacked maintainer account or leaked publish token.
+trustPolicy: no-downgrade
+
+# Transitive dependencies may only come from the registry, never from git repos,
+# tarball URLs or local paths.
+blockExoticSubdeps: true
+
+# Re-verify every lockfile entry against the policies above on install,
+# so a tampered lockfile in a pull request is caught.
+trustLockfile: false
+
+# Fail install when a dependency has a build script that hasn't been reviewed below.
+strictDepBuilds: true
+dangerouslyAllowAllBuilds: false
 
 # Reviewed dependency build scripts. These aren't needed because their prebuilt
 # binaries ship as optional dependencies.
